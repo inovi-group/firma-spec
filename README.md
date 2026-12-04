@@ -22,7 +22,7 @@ FIRMA defines a minimal, auditable record format for agent decisions:
 
 1. **Append-only ledger** — Every decision is written once and cannot be altered. Records are hash-chained (SHA3-512) to form a tamper-evident sequence.
 2. **Contradiction detection** — Each record captures declared intent vs. observed reality, producing a coherence score that quantifies drift.
-3. **Cryptographic signatures** — Every record is signed (Ed25519) by the producing agent, ensuring non-repudiation.
+3. **Cryptographic signatures** — Every record is signed (Ed25519) by the producing agent, ensuring non-repudiation. Since spec 2.1, records can carry hybrid Ed25519 + ML-DSA-65 signatures (FIPS 204), and each record names its crypto suite so algorithms can change without breaking old chains.
 4. **Timestamp anchoring** — Records can be anchored to external timestamp authorities (RFC 3161) for independent temporal proof.
 
 ## Live demo
@@ -39,7 +39,8 @@ The full specification is in [`spec/`](./spec/):
 
 | Document | Description |
 |---|---|
-| [firma-v2.0.md](./spec/firma-v2.0.md) | Core specification — record format, hash chain, governance model |
+| [firma-v2.1.md](./spec/firma-v2.1.md) | Core specification — record format, hash chain, crypto suites, key registry, governance model |
+| [firma-v2.0.md](./spec/firma-v2.0.md) | Previous core specification (v2.0), kept for reference |
 | [record-types.md](./spec/record-types.md) | Eight record types and their semantics |
 | [hash-chain.md](./spec/hash-chain.md) | Hash chain integrity model and verification algorithm |
 | [dcp-protocol.md](./spec/dcp-protocol.md) | Decision Context Packet protocol for agent-to-FIRMA communication |
@@ -58,7 +59,8 @@ Concrete examples are in [`examples/`](./examples/):
 
 - [`genesis-record.json`](./examples/genesis-record.json) — First record in a FIRMA chain (anchor)
 - [`decision-record.json`](./examples/decision-record.json) — A standard decision with contradiction scoring
-- [`chain-sample.json`](./examples/chain-sample.json) — Five chained records demonstrating full integrity
+- [`chain-sample.json`](./examples/chain-sample.json) — Five chained records demonstrating full integrity (v2.0, no registered keys)
+- [`hybrid-chain-sample.json`](./examples/hybrid-chain-sample.json) — Six records moving from classic to hybrid signatures, with [`hybrid-chain-keys.json`](./examples/hybrid-chain-keys.json) (public test keys)
 
 ## Reference implementation
 
@@ -68,11 +70,12 @@ A Python reference implementation is in [`validators/python/`](./validators/pyth
 cd validators/python
 pip install -r requirements.txt
 
-# Generate a signed trace
-python generate_trace.py
+# Generate a signed trace (hybrid Ed25519 + ML-DSA-65 by default)
+python generate_trace.py --chain 5 -o trace.json
 
-# Verify chain integrity
-python verify_chain.py examples/chain-sample.json
+# Verify chain integrity and signatures
+python verify_chain.py trace.json --require-signatures
+python verify_chain.py ../../examples/hybrid-chain-sample.json --keys ../../examples/hybrid-chain-keys.json
 
 # Run tests
 pytest tests/ -v
@@ -97,17 +100,17 @@ FIRMA is designed as open-source coordination infrastructure for the [ARIA Scali
 | ARIA principle | FIRMA implementation |
 |---|---|
 | Secure agent coordination | Cryptographic audit trail for every agent interaction |
-| Verifiable trust | Hash-chained records with Ed25519 signatures |
+| Verifiable trust | Hash-chained records with Ed25519 signatures, optionally hybrid with ML-DSA-65 (FIPS 204) |
 | Open-source tooling | GPL-3.0-licensed spec + reference implementation |
 | Adversarial resilience | Contradiction detection surfaces intent-behaviour divergence |
 
-FIRMA does not replace authentication or encryption. It operates at a higher level: *given that agents can already identify and communicate securely, are they doing what they said they would?*
+FIRMA does not replace authentication or encryption, and it does not encrypt data: it signs records. It operates at a higher level: *given that agents can already identify and communicate securely, are they doing what they said they would?*
 
 ## Project status
 
 FIRMA is developed by [INOVI Group Ltd](https://github.com/inovi-group) (London, UK) as the governance ledger of the IDA 2.0 (Intelligent Decision Architecture) ecosystem.
 
-- **Spec**: v2.0 (stable)
+- **Spec**: v2.1 (backward compatible with v2.0)
 - **Reference implementation**: Python (functional)
 - **Production deployment**: Active — contradiction detection on commercial CRM data
 - **Open-source**: This repository (GPL-3.0)

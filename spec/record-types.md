@@ -108,10 +108,16 @@ Creates or amends a governance rule. Requires chain owner signature for Absolute
     "priority": 1,
     "trigger": { "type": "string", "conditions": [] },
     "action": { "type": "string", "parameters": {} },
-    "supersedes": "uuid | null"
+    "supersedes": "uuid | null",
+    "actors": [
+      { "actor_id": "uuid", "keys": [ { "alg": "Ed25519 | ML-DSA-65", "public_key": "base64" } ] }
+    ],
+    "min_suite": "firma-classic-v1 | firma-hybrid-v1"
   }
 }
 ```
+
+`actors` and `min_suite` are optional (spec 2.1). Only the chain owner (the genesis actor) may use them after the genesis record. Keys are append-only, and `min_suite` can only be raised. See [firma-v2.1.md §6](./firma-v2.1.md#6-genesis-record-and-key-registry).
 
 ## Audit Record (AUD)
 
