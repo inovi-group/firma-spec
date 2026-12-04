@@ -1,5 +1,7 @@
 # FIRMA v2.0 — Core specification
 
+> Superseded by [FIRMA v2.1](./firma-v2.1.md), which is backward compatible: v2.0 records stay valid with the same hashes. This text is kept unchanged for reference.
+
 ## 1. Overview
 
 FIRMA (from Latin: *firm, steadfast, unalterable*) is a cryptographic audit trail format for recording and verifying coherence in multi-agent decision systems.

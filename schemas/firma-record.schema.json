@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://github.com/inovi-group/firma-spec/schemas/firma-record.schema.json",
   "title": "FIRMA Record",
-  "description": "A single record in a FIRMA append-only ledger chain.",
+  "description": "A single record in a FIRMA append-only ledger chain (spec 2.1; v2.0 records remain valid).",
   "type": "object",
   "required": [
     "firma_id",
@@ -23,7 +23,16 @@
     },
     "record_type": {
       "type": "string",
-      "enum": ["DR", "ER", "AR", "KR", "CPR", "CR", "AUD", "RR"],
+      "enum": [
+        "DR",
+        "ER",
+        "AR",
+        "KR",
+        "CPR",
+        "CR",
+        "AUD",
+        "RR"
+      ],
       "description": "Record type code."
     },
     "version": {
@@ -37,7 +46,10 @@
       "description": "The agent or human producing this record."
     },
     "counterpart_id": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "format": "uuid",
       "description": "The other party in the interaction, if applicable."
     },
@@ -46,7 +58,10 @@
       "description": "Record-type-specific payload."
     },
     "coherence_score": {
-      "type": ["number", "null"],
+      "type": [
+        "number",
+        "null"
+      ],
       "minimum": 0.0,
       "maximum": 1.0,
       "description": "Coherence between declared intent and observed behaviour."
@@ -57,7 +72,10 @@
       "description": "UTC timestamp of record creation (ISO 8601)."
     },
     "predecessor_hash": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "pattern": "^[a-f0-9]{128}$",
       "description": "SHA3-512 hash of the preceding record. Null for genesis."
     },
@@ -68,12 +86,53 @@
     },
     "signature": {
       "type": "string",
-      "description": "Ed25519 signature over record_hash (base64-encoded)."
+      "description": "Ed25519 signature over the UTF-8 bytes of record_hash (base64-encoded)."
     },
     "anchor_ref": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "description": "RFC 3161 timestamp authority reference."
+    },
+    "crypto_suite": {
+      "type": "string",
+      "enum": [
+        "firma-hybrid-v1"
+      ],
+      "description": "Crypto suite of this record (spec 2.1). Absent means firma-classic-v1 (Ed25519, v2.0 hash); classic is never written explicitly. Unknown suites must be rejected."
+    },
+    "signature_pq": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9+/]+={0,2}$",
+      "description": "ML-DSA-65 (FIPS 204) signature over the UTF-8 bytes of record_hash, context \"FIRMA-v2.1\" (base64). Hybrid suite only."
     }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "crypto_suite"
+        ]
+      },
+      "then": {
+        "required": [
+          "signature_pq"
+        ],
+        "properties": {
+          "version": {
+            "pattern": "^2\\.([1-9]|[1-9]\\d+)\\.\\d+$"
+          }
+        }
+      },
+      "else": {
+        "not": {
+          "required": [
+            "signature_pq"
+          ]
+        }
+      }
+    }
+  ]
 }

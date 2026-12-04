@@ -2,6 +2,25 @@
 
 All notable changes to the FIRMA specification and reference implementation.
 
+## [2.1.0] — 2026-12-04
+
+FIRMA-RFC-001: crypto agility and hybrid signatures. Backward compatible: all v2.0 records and chains stay valid with identical hashes.
+
+### Added
+- `crypto_suite` field and suite registry: `firma-classic-v1` (absent field, Ed25519), `firma-hybrid-v1` (Ed25519 AND ML-DSA-65, FIPS 204), `firma-pq-v1` (reserved). Unknown suites fail closed.
+- `signature_pq`: ML-DSA-65 signature over the record hash, FIPS 204 context `"FIRMA-v2.1"`.
+- Length-prefixed hash input `lp-v1` (domain tag, suite first) for non-classic suites: anti-downgrade, and no field-boundary ambiguity.
+- Ratchet: a chain never goes back to a weaker suite.
+- Actor key registry in CR `actors` (several keys per actor, owner-only additions) and chain policy `min_suite` (raise only).
+- Reference validator: signature verification against the registry (pinned keys, genesis-hash pinning), per-suite checks, `verify_chain.py --keys --genesis-hash --require-suite --require-signatures`, `generate_trace.py --suite` (hybrid by default).
+- `examples/hybrid-chain-sample.json` and `hybrid-chain-keys.json` (public test keys), `validators/python/make_examples.py`.
+- 93 new tests, including NIST ACVP ML-DSA-65 vectors (keyGen, sigVer, sigGen).
+
+### Changed
+- Core spec is now [spec/firma-v2.1.md](./spec/firma-v2.1.md); v2.0 text kept as is.
+- The validator now reports when signatures could not be checked (no registered key) instead of staying silent.
+- `requirements.txt`: `cryptography>=48` for ML-DSA.
+
 ## [2.0.0] — 2026-05-25
 
 ### Added
