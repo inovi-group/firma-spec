@@ -10,7 +10,11 @@ Clarifications. No hash changes: every existing record and chain stays valid.
 - §4.1 Canonical JSON: the exact serialisation of `content` (key order by code point, string escapes, integers and other numbers, no NaN or infinity). The previous text, "keys sorted, no whitespace", let two implementations compute different hashes, for example `1.0` written as `1` in JavaScript.
 - `examples/canonical-json-vectors.json`: test vectors with the expected canonical string and SHA3-512.
 
+- `validators/javascript/firma-verify.mjs`: a second verifier, in JavaScript (Node.js, built-in modules only), written from the specification with an AI model and checked by the tests below.
+- `conformance/`: 33 chains with the verdict every verifier must give, and `run.py` to run them against any verifier. The Python reference and the JavaScript verifier pass all of them.
+
 ### Changed
+- §6.2: the record that sets `min_suite` is checked against the policy in force before it; the new minimum applies to the records after it (as the reference validator already did).
 - `coherence_score` outside [0.0, 1.0] is now rejected by the validator, as the schema already required.
 - `canonical_json` rejects NaN and infinities instead of writing invalid JSON.
 - `anchor_ref`: stated that it is not part of the hash and proves nothing on its own.
