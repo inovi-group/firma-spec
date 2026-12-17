@@ -177,7 +177,7 @@ The v2.0 form `{"actor_id": "<uuid>", "public_key": "<base64>"}` is read as one 
 
 ### 6.2 Chain policy: `min_suite`
 
-A CR record from the chain owner may set `content.min_suite`. From that record on, records with a weaker suite are invalid. `min_suite` can be raised, never lowered. A chain that is hybrid from its first record SHOULD set `"min_suite": "firma-hybrid-v1"` in its genesis.
+A CR record from the chain owner may set `content.min_suite`. That record is itself checked against the policy in force before it (none for the genesis); the new minimum applies to every record after it, which are invalid if they use a weaker suite. `min_suite` can be raised, never lowered. A chain that is hybrid from its first record SHOULD set `"min_suite": "firma-hybrid-v1"` in its genesis.
 
 ## 7. Coherence score
 

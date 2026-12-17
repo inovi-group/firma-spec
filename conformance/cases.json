@@ -1,0 +1,290 @@
+{
+ "spec": "FIRMA v2.1",
+ "cases": [
+  {
+   "name": "00-unchanged",
+   "chain": "chains/00-unchanged.json",
+   "args": [
+    "--keys",
+    "keys/hybrid-chain-keys.json"
+   ],
+   "expect": "VALID",
+   "about": "unchanged chain"
+  },
+  {
+   "name": "01-content-changed",
+   "chain": "chains/01-content-changed.json",
+   "args": [
+    "--keys",
+    "keys/hybrid-chain-keys.json"
+   ],
+   "expect": "INVALID",
+   "about": "content changed"
+  },
+  {
+   "name": "02-record-deleted",
+   "chain": "chains/02-record-deleted.json",
+   "args": [
+    "--keys",
+    "keys/hybrid-chain-keys.json"
+   ],
+   "expect": "INVALID",
+   "about": "record deleted"
+  },
+  {
+   "name": "03-records-swapped",
+   "chain": "chains/03-records-swapped.json",
+   "args": [
+    "--keys",
+    "keys/hybrid-chain-keys.json"
+   ],
+   "expect": "INVALID",
+   "about": "records swapped"
+  },
+  {
+   "name": "04-hash-replaced",
+   "chain": "chains/04-hash-replaced.json",
+   "args": [
+    "--keys",
+    "keys/hybrid-chain-keys.json"
+   ],
+   "expect": "INVALID",
+   "about": "record_hash replaced"
+  },
+  {
+   "name": "05-pq-signature-removed",
+   "chain": "chains/05-pq-signature-removed.json",
+   "args": [
+    "--keys",
+    "keys/hybrid-chain-keys.json"
+   ],
+   "expect": "INVALID",
+   "about": "ML-DSA signature removed"
+  },
+  {
+   "name": "06-explicit-classic",
+   "chain": "chains/06-explicit-classic.json",
+   "args": [
+    "--keys",
+    "keys/hybrid-chain-keys.json"
+   ],
+   "expect": "INVALID",
+   "about": "explicit firma-classic-v1"
+  },
+  {
+   "name": "07-unknown-suite",
+   "chain": "chains/07-unknown-suite.json",
+   "args": [
+    "--keys",
+    "keys/hybrid-chain-keys.json"
+   ],
+   "expect": "INVALID",
+   "about": "unknown suite"
+  },
+  {
+   "name": "08-reserved-suite",
+   "chain": "chains/08-reserved-suite.json",
+   "args": [
+    "--keys",
+    "keys/hybrid-chain-keys.json"
+   ],
+   "expect": "INVALID",
+   "about": "reserved suite"
+  },
+  {
+   "name": "09-score-out-of-range",
+   "chain": "chains/09-score-out-of-range.json",
+   "args": [
+    "--keys",
+    "keys/hybrid-chain-keys.json"
+   ],
+   "expect": "INVALID",
+   "about": "coherence_score out of range"
+  },
+  {
+   "name": "10-genesis-null-string",
+   "chain": "chains/10-genesis-null-string.json",
+   "args": [
+    "--keys",
+    "keys/hybrid-chain-keys.json"
+   ],
+   "expect": "INVALID",
+   "about": "genesis predecessor_hash is the string \"null\""
+  },
+  {
+   "name": "11-signature-from-other-record",
+   "chain": "chains/11-signature-from-other-record.json",
+   "args": [
+    "--keys",
+    "keys/hybrid-chain-keys.json"
+   ],
+   "expect": "INVALID",
+   "about": "signature copied from another record"
+  },
+  {
+   "name": "12-actor-changed",
+   "chain": "chains/12-actor-changed.json",
+   "args": [
+    "--keys",
+    "keys/hybrid-chain-keys.json"
+   ],
+   "expect": "INVALID",
+   "about": "actor_id changed"
+  },
+  {
+   "name": "13-numbers-1.0-and-unicode",
+   "chain": "chains/13-numbers-1.0-and-unicode.json",
+   "args": [],
+   "expect": "VALID",
+   "about": "numbers (1.0, exponents) and Unicode keys"
+  },
+  {
+   "name": "14-number-1.0-rewritten-as-1",
+   "chain": "chains/14-number-1.0-rewritten-as-1.json",
+   "args": [],
+   "expect": "INVALID",
+   "about": "1.0 rewritten as 1"
+  },
+  {
+   "name": "A1-owner-adds-actor-later",
+   "chain": "chains/A1-owner-adds-actor-later.json",
+   "args": [],
+   "expect": "VALID",
+   "about": "owner registers a new actor in a later CR"
+  },
+  {
+   "name": "A2-non-owner-adds-keys",
+   "chain": "chains/A2-non-owner-adds-keys.json",
+   "args": [],
+   "expect": "INVALID",
+   "about": "non-owner CR adds keys"
+  },
+  {
+   "name": "A3-key-used-before-registration",
+   "chain": "chains/A3-key-used-before-registration.json",
+   "args": [],
+   "expect": "INVALID",
+   "about": "key used before its registration"
+  },
+  {
+   "name": "A4-actor-with-two-keys-uses-second",
+   "chain": "chains/A4-actor-with-two-keys-uses-second.json",
+   "args": [],
+   "expect": "VALID",
+   "about": "actor with two keys signs with the second"
+  },
+  {
+   "name": "A5-unregistered-actor-signs",
+   "chain": "chains/A5-unregistered-actor-signs.json",
+   "args": [],
+   "expect": "INVALID",
+   "about": "unregistered actor signs"
+  },
+  {
+   "name": "R1-classic-then-hybrid",
+   "chain": "chains/R1-classic-then-hybrid.json",
+   "args": [],
+   "expect": "VALID",
+   "about": "ratchet: classic then hybrid"
+  },
+  {
+   "name": "R2-hybrid-then-classic",
+   "chain": "chains/R2-hybrid-then-classic.json",
+   "args": [],
+   "expect": "INVALID",
+   "about": "ratchet: hybrid then classic"
+  },
+  {
+   "name": "R3-hybrid-genesis-then-classic",
+   "chain": "chains/R3-hybrid-genesis-then-classic.json",
+   "args": [],
+   "expect": "INVALID",
+   "about": "ratchet: hybrid genesis then classic"
+  },
+  {
+   "name": "M1-min-suite-then-hybrid",
+   "chain": "chains/M1-min-suite-then-hybrid.json",
+   "args": [],
+   "expect": "VALID",
+   "about": "min_suite set in a hybrid genesis"
+  },
+  {
+   "name": "M2-min-suite-lowered",
+   "chain": "chains/M2-min-suite-lowered.json",
+   "args": [],
+   "expect": "INVALID",
+   "about": "min_suite lowered"
+  },
+  {
+   "name": "M3-min-suite-by-non-owner",
+   "chain": "chains/M3-min-suite-by-non-owner.json",
+   "args": [],
+   "expect": "INVALID",
+   "about": "min_suite set by a non-owner"
+  },
+  {
+   "name": "M4-classic-genesis-sets-hybrid-min",
+   "chain": "chains/M4-classic-genesis-sets-hybrid-min.json",
+   "args": [],
+   "expect": "VALID",
+   "about": "classic genesis sets min_suite hybrid (applies after it)"
+  },
+  {
+   "name": "M5-verifier-requires-hybrid",
+   "chain": "chains/M5-verifier-requires-hybrid.json",
+   "args": [
+    "--require-suite",
+    "firma-hybrid-v1"
+   ],
+   "expect": "INVALID",
+   "about": "verifier requires hybrid on a classic chain"
+  },
+  {
+   "name": "P1-pinned-keys-match",
+   "chain": "chains/P1-pinned-keys-match.json",
+   "args": [
+    "--keys",
+    "keys/P1-pinned-keys-match.keys.json"
+   ],
+   "expect": "VALID",
+   "about": "pinned keys match"
+  },
+  {
+   "name": "P2-genesis-overrides-pinned-actor",
+   "chain": "chains/P2-genesis-overrides-pinned-actor.json",
+   "args": [
+    "--keys",
+    "keys/P2-genesis-overrides-pinned-actor.keys.json"
+   ],
+   "expect": "INVALID",
+   "about": "genesis tries to replace a pinned actor's keys"
+  },
+  {
+   "name": "P3-genesis-hash-right",
+   "chain": "chains/P3-genesis-hash-right.json",
+   "args": [
+    "--genesis-hash",
+    "154bf82d17d9cdcc3fc990a0a190ac4adba87c5cae58607c099ea000ebcabc11f3b7ef9b5328fb637aa973e440c14d695d08bacd45d64f5d72a7b4a191a1f36e"
+   ],
+   "expect": "VALID",
+   "about": "right genesis hash"
+  },
+  {
+   "name": "P4-genesis-hash-wrong",
+   "chain": "chains/P4-genesis-hash-wrong.json",
+   "args": [
+    "--genesis-hash",
+    "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+   ],
+   "expect": "INVALID",
+   "about": "wrong genesis hash"
+  },
+  {
+   "name": "H1-hybrid-ed25519-wrong-mldsa-right",
+   "chain": "chains/H1-hybrid-ed25519-wrong-mldsa-right.json",
+   "args": [],
+   "expect": "INVALID",
+   "about": "hybrid: Ed25519 wrong, ML-DSA right"
+  }
+ ]
+}
