@@ -95,6 +95,10 @@ def create_record(
     """
     if record_type not in VALID_RECORD_TYPES:
         raise ValueError(f"Invalid record type: {record_type}. Must be one of {VALID_RECORD_TYPES}")
+    if coherence_score is not None and (isinstance(coherence_score, bool)
+                                        or not isinstance(coherence_score, (int, float))
+                                        or not 0.0 <= coherence_score <= 1.0):
+        raise ValueError(f"coherence_score must be in [0.0, 1.0], got {coherence_score!r}")
 
     suite = get_suite(crypto_suite)
     # Classic records keep the exact v2.0 form: no crypto_suite field, version 2.0.0.

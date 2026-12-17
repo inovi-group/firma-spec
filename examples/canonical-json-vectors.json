@@ -1,0 +1,65 @@
+{
+  "spec": "FIRMA v2.1 §4.1",
+  "vectors": [
+    {
+      "name": "key order by code point",
+      "input": "{\"b\":1,\"a\":2,\"B\":3,\"é\":4,\"😀\":5,\"Ａ\":6}",
+      "canonical": "{\"B\":3,\"a\":2,\"b\":1,\"é\":4,\"Ａ\":6,\"😀\":5}",
+      "sha3_512": "6affa36ebdfc2143b137e45bb43f0d0cb6da331f986e4c4e86e75a3d17a9617149458c5c8a83a7427e54e988d024cf38b8d93f6e2f40d0f95b576d97cc72d569"
+    },
+    {
+      "name": "nested objects and arrays",
+      "input": "{\"z\":[3,{\"y\":true,\"x\":null}],\"a\":{\"d\":false,\"c\":[]}}",
+      "canonical": "{\"a\":{\"c\":[],\"d\":false},\"z\":[3,{\"x\":null,\"y\":true}]}",
+      "sha3_512": "9fb9faa94c601855d949fe3da3431c96ffb86c523981f79373170716346a7ccc129914e11f7f3f77ec47dab6b9bf70cf8f3c80fa151d556327a9e0fe4bdfe11f"
+    },
+    {
+      "name": "whitespace removed",
+      "input": "{ \"a\" : [ 1 , 2 ] ,\n \"b\" : { } }",
+      "canonical": "{\"a\":[1,2],\"b\":{}}",
+      "sha3_512": "8ee80c6af72390812552053c5deebc4b9a672555355ca1134629617b2847dcaa647a37be01e512746145c9879f9c1f19efb6315c83e71440237b8533c613d9ba"
+    },
+    {
+      "name": "non-ASCII kept as UTF-8",
+      "input": "{\"text\":\"Café — Biskra 🌴\"}",
+      "canonical": "{\"text\":\"Café — Biskra 🌴\"}",
+      "sha3_512": "3665aa6b50de56bca5c8ed9b0639fd4144dafd77adf94b0e4abd73548b1af3c07050620c2b4771daaaee7a8a4dc322201af872707a12e2f8332abd6c58b015b5"
+    },
+    {
+      "name": "escapes",
+      "input": "{\"s\":\"quote \\\" backslash \\\\ slash / tab \\t nl \\n cr \\r bs \\b ff \\f nul \\u0000 us \\u001f del \\u007f ls \\u2028\"}",
+      "canonical": "{\"s\":\"quote \\\" backslash \\\\ slash / tab \\t nl \\n cr \\r bs \\b ff \\f nul \\u0000 us \\u001f del  ls  \"}",
+      "sha3_512": "b4b6f4152db4e01343991cb9204a196b8ddb8e1cf93c02a7ca929244bed4d57569b48cce3884b95920d38a0ebbc5041fe7c588dbdf9d4bc68ad9b6791e40782a"
+    },
+    {
+      "name": "integers",
+      "input": "{\"zero\":0,\"neg\":-42,\"max_safe\":9007199254740991,\"min_safe\":-9007199254740991}",
+      "canonical": "{\"max_safe\":9007199254740991,\"min_safe\":-9007199254740991,\"neg\":-42,\"zero\":0}",
+      "sha3_512": "f6e4fb0ac1c422ea6cdf6bb9f7d61c24ac0e694e8d2d83d6b29ac51577ba922db541ebfd611077989d616a5bb48e2c6eda773a9fbef709592bfa9448f3ebd861"
+    },
+    {
+      "name": "integral floats keep .0",
+      "input": "{\"one\":1.0,\"neg_zero\":-0.0,\"hundred\":1e2,\"int\":1}",
+      "canonical": "{\"hundred\":100.0,\"int\":1,\"neg_zero\":-0.0,\"one\":1.0}",
+      "sha3_512": "5a45334caee95791cb1d5ad1afa4d6a3508ad604d16af93c0e97e9d779de81a08e145de9f4decc38fd990cd15bd058d32b25f4181a020f5349452da169386d7e"
+    },
+    {
+      "name": "decimal floats",
+      "input": "{\"a\":0.1,\"b\":123.456,\"c\":0.0001,\"d\":-2.5}",
+      "canonical": "{\"a\":0.1,\"b\":123.456,\"c\":0.0001,\"d\":-2.5}",
+      "sha3_512": "25a6a8dfb4de840d9dac5ccb65a44d35b7c3f7625a9e90282d8b0c6c3508575f30f9b962ceb4728cd002690261a4edcd977671876fd5e7cc30d4c4036c1929b4"
+    },
+    {
+      "name": "exponent floats",
+      "input": "{\"small\":0.00001,\"big\":1e16,\"bigger\":1.5e21,\"tiny\":-2.5e-7}",
+      "canonical": "{\"big\":1e+16,\"bigger\":1.5e+21,\"small\":1e-05,\"tiny\":-2.5e-07}",
+      "sha3_512": "d736a9cddd4c300391decca838463f07b89c5e9d756b45ebd1ff05e2c2e0e400a5ba54c4c4a631ed547f062a6218587eeb68e9d53f7d347c6593ae642ed599d0"
+    },
+    {
+      "name": "empty object",
+      "input": "{}",
+      "canonical": "{}",
+      "sha3_512": "c1802e6b9670927ebfddb7f67b3824642237361f07db35526c42c555ffd2dbe74156c366e1550ef8c0508a6cc796409a7194a59bba4d300a6182b483d315a862"
+    }
+  ]
+}

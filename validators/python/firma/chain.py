@@ -125,7 +125,7 @@ def verify_record_hash(record: FirmaRecord) -> bool:
             predecessor_hash=record.predecessor_hash,
             crypto_suite=record.crypto_suite,
         )
-    except CryptoSuiteError:
+    except (CryptoSuiteError, ValueError):  # ValueError: NaN or infinity in content
         return False
     return record.record_hash == expected
 
@@ -143,6 +143,10 @@ def _record_problems(record: FirmaRecord, keys: dict[str, list[bytes]] | None) -
         problems.append(f"version {record.version} cannot carry crypto_suite (needs 2.1.0+)")
     if version_tuple(record.version)[0] != 2:
         problems.append(f"unsupported major version {record.version}")
+    score = record.coherence_score
+    if score is not None and (isinstance(score, bool) or not isinstance(score, (int, float))
+                              or not 0.0 <= score <= 1.0):
+        problems.append(f"coherence_score {score!r} outside [0.0, 1.0]")
     if not verify_record_hash(record):
         problems.append("hash mismatch")
     if ALG_MLDSA65 not in suite.algorithms and record.signature_pq:
