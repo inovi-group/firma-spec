@@ -2,6 +2,20 @@
 
 All notable changes to the FIRMA specification and reference implementation.
 
+## [Unreleased]
+
+Clarifications. No hash changes: every existing record and chain stays valid.
+
+### Added
+- §4.1 Canonical JSON: the exact serialisation of `content` (key order by code point, string escapes, integers and other numbers, no NaN or infinity). The previous text, "keys sorted, no whitespace", let two implementations compute different hashes, for example `1.0` written as `1` in JavaScript.
+- `examples/canonical-json-vectors.json`: test vectors with the expected canonical string and SHA3-512.
+
+### Changed
+- `coherence_score` outside [0.0, 1.0] is now rejected by the validator, as the schema already required.
+- `canonical_json` rejects NaN and infinities instead of writing invalid JSON.
+- `anchor_ref`: stated that it is not part of the hash and proves nothing on its own.
+- Chain owner: stated that v2.1 defines no ownership transfer.
+
 ## [2.1.0] — 2026-12-04
 
 FIRMA-RFC-001: crypto agility and hybrid signatures. Backward compatible: all v2.0 records and chains stay valid with identical hashes.

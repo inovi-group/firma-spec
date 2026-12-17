@@ -29,20 +29,20 @@ Every FIRMA record contains the following fields:
 | `actor_id` | UUID v4 | Yes | The agent or human producing this record |
 | `counterpart_id` | UUID v4 | No | The other party in the interaction (if applicable) |
 | `content` | JSON object | Yes | Record-type-specific payload |
-| `coherence_score` | Float [0.0, 1.0] | No | Coherence between declared intent and observed behaviour |
+| `coherence_score` | Float [0.0, 1.0] | No | Coherence between declared intent and observed behaviour. Verifiers MUST reject a value outside [0.0, 1.0]. |
 | `timestamp_utc` | ISO 8601 | Yes | UTC timestamp of record creation |
 | `predecessor_hash` | Hex string (128 chars) | Yes* | SHA3-512 hash of the preceding record. Null for genesis. |
 | `record_hash` | Hex string (128 chars) | Yes | SHA3-512 hash of this record (see [hash-chain.md](./hash-chain.md)) |
 | `crypto_suite` | String | No | Crypto suite of the record (§5.1). Absent means `firma-classic-v1`. |
 | `signature` | Base64 string | Yes | Ed25519 signature over `record_hash` |
 | `signature_pq` | Base64 string | If hybrid | ML-DSA-65 signature over `record_hash` (§5.3). Present if and only if the suite requires it. |
-| `anchor_ref` | String | No | RFC 3161 timestamp authority reference |
+| `anchor_ref` | String | No | Reference to an external timestamp (for example RFC 3161). Not part of the hash input; on its own it proves nothing until the timestamp it points to is verified. |
 
 *`predecessor_hash` is `null` only for the genesis record (first record in the chain).
 
 ## 4. Hash computation
 
-The hash input depends on the record's crypto suite (§5.1). `JSON_canonical` produces a deterministic JSON serialisation (keys sorted, no whitespace). A genesis record uses the empty string for its null `predecessor_hash`.
+The hash input depends on the record's crypto suite (§5.1). `JSON_canonical` is defined in §4.1. A genesis record uses the empty string for its null `predecessor_hash`.
 
 **Classic records** (`firma-classic-v1`, no `crypto_suite` field): the v2.0 input, unchanged.
 
@@ -72,6 +72,24 @@ LP(x) = uint32_big_endian(byte_length(UTF-8(x))) || UTF-8(x)
 - The domain tag keeps a FIRMA record hash distinct from any other SHA3-512 use.
 
 `record_hash` is the 128-character lowercase hex digest in both cases.
+
+### 4.1 Canonical JSON
+
+`JSON_canonical(content)` MUST produce exactly the string below, for every suite. Two implementations that differ on one character compute different hashes, and a valid chain then fails verification. This section describes the serialisation that FIRMA has used since v2.0; it changes no hash.
+
+1. **No whitespace.** Members are separated by `,` and keys from values by `:`, with no space, tab or line break outside strings.
+2. **Object keys** are sorted by Unicode code point, in ascending order. (Sorting by UTF-16 code unit, the default in some languages, gives a different order for characters above U+FFFF.) Keys MUST be unique.
+3. **Strings** are written as UTF-8, not escaped to ASCII. Only these characters are escaped: `"` as `\"`, `\` as `\\`, U+0008 as `\b`, U+0009 as `\t`, U+000A as `\n`, U+000C as `\f`, U+000D as `\r`, and the other characters below U+0020 as `\u00XX` with lowercase hex. Everything else, including `/`, U+007F, U+2028, U+2029 and characters above U+FFFF, is written as is. Strings MUST NOT contain unpaired surrogates.
+4. **`true`, `false` and `null`** are written in lowercase.
+5. **Integers** (a JSON number with no fraction and no exponent) are written as decimal digits, with a leading `-` if negative, no leading zeros and no `+`.
+6. **Other numbers** (a JSON number with a fraction or an exponent) are IEEE 754 binary64 values. They are written in the shortest form that reads back as the same value, with these rules: an integral value keeps `.0` (`1.0`, `-0.0`, `100.0`); exponent notation is used when the decimal exponent is below −4 or at least 16, written `e` then a sign then at least two digits (`1e-05`, `1e+16`, `1.5e+21`); otherwise plain decimal notation (`0.0001`, `123.456`).
+7. `NaN` and the infinities MUST NOT appear: a record containing them is invalid.
+
+The type of a number comes from how it is written in the record, not from its value: `1` and `1.0` are different and give different hashes. An implementation whose JSON parser merges them (for example JavaScript `JSON.parse`) MUST keep the original form of each number when it verifies a record.
+
+Writers SHOULD NOT put non-integer numbers in `content`: a string or a scaled integer (for example `1250` for 12.50) is portable. Writers SHOULD keep integers within ±(2^53 − 1), the range that every common JSON parser reads exactly.
+
+Test vectors: [`examples/canonical-json-vectors.json`](../examples/canonical-json-vectors.json). Each vector gives a JSON input, the expected canonical string and its SHA3-512. A conforming implementation reproduces all of them.
 
 The `predecessor_hash` of record N is the `record_hash` of record N-1. This forms the chain.
 
@@ -133,7 +151,7 @@ The first record in a FIRMA chain is the genesis record. It has:
 - `record_type`: `"CR"` (Constitutional Record)
 - `content`: contains the initial governance rules and actor registrations
 
-The genesis record anchors the entire chain. Its `record_hash` serves as the chain identifier. The genesis `actor_id` is the **chain owner**.
+The genesis record anchors the entire chain. Its `record_hash` serves as the chain identifier. The genesis `actor_id` is the **chain owner**. This version defines no way to transfer ownership: the owner stays the same for the life of the chain. A new owner starts a new chain.
 
 ### 6.1 Actor registrations
 

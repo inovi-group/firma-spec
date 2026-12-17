@@ -101,8 +101,8 @@ def get_suite(suite_id: str | None) -> Suite:
 
 
 def canonical_json(obj: Any) -> str:
-    """Produce a deterministic JSON string: sorted keys, no whitespace."""
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    """Canonical JSON of spec §4.1: sorted keys, no whitespace, UTF-8, no NaN/Infinity."""
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
 
 
 def sha3_512_hex(data: str) -> str:
